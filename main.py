@@ -14,10 +14,32 @@ LINE = (
 )
 
 
+MAX_CHARS = 139
+MIN_CHARS = 1
+
+
+def validate_line(line: str) -> str:
+    """Check the entry line fits the sealed gate (1-139 UTF-8 characters)."""
+    length = len(line.encode("utf-8"))
+    if not MIN_CHARS <= length <= MAX_CHARS:
+        raise ValueError(f"entry line is {length} chars, must be 1-139")
+    if "\n" in line:
+        raise ValueError("entry line must be a single line")
+    return line
+
+
+OUTPUT_PATH = "/output/entry.txt"
+
+
+def write_entry(line: str) -> None:
+    """Write the validated line to the output path, no trailing newline."""
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(line)
+
+
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
+    write_entry(validate_line(LINE))
 
 
 if __name__ == "__main__":
